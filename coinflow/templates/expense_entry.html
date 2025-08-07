@@ -1,0 +1,102 @@
+{% load static %} 
+<html>
+    <head lang="en">
+    <title>Expense Entry</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A basic HTML page with external CSS">
+    <meta name="keywords" content="HTML, CSS, Basic Webpage">
+    <meta name="author" content="Yankosh Badal">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Yesteryear&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    <style>
+        .scrollable {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 0px;
+            margin-bottom: 20px;
+        }
+       
+        th {
+            position: sticky;
+            top: 0;
+            color: #f4f4f4;
+            z-index: 1;
+            padding: 10px;
+            text-align: left;
+            background-color: #1679AB;
+        }
+    </style>
+    </head>
+    <body>
+        <div class="header">
+            <div class="c1"><a href="{% url 'home' %}"><h1>Coin Flow</h1></a></div>
+            <div id="print" onclick="printDiv('print-section')"><p>🖨️ Print</p></div>
+            <div class="c2"><h1>Expense History</h1></div>
+        </div>
+        <div class="scrollable" id="print-section">
+            <table>
+                <tr>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Comment</th>
+                    <th>Actions</th>
+                </tr>
+                
+                {% for expense in entries reversed %}
+                <tr>
+                    <td>₹{{ expense.amount }}</td>
+                    <td>{{ expense.date }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td class="actions">
+                        <a href="{% url 'edit_expense' expense.id %}" id="edit">Edit</a>
+                        <a href="{% url 'confirm_delete' expense.id %}" id="delete">Delete</a>
+                    </td>
+                </tr>
+                
+                {% empty %}
+                <tr>
+                    <td colspan="5">No expenses found.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        
+        <h2>Add Expense</h2>
+        <form method="post" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background-color: #f4f4f4; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+            {% csrf_token %}
+            <input type="number" name="amount" id="amount" step="0.01" required  style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            <input type="date" name="date" id="date" value="{{ today_date }}" required  style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            <select id="category" name="category" required  style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+    <option value="" disabled selected>Category</option>
+    <option value="Education">Education</option>
+    <option value="Transportation">Transportation</option>
+    <option value="Entertainment">Entertainment</option>
+    <option value="Food">Food/Groceries</option>
+    <option value="Personal">Personal</option>
+    <option value="Other">Other</option>
+            </select>
+
+            <textarea name="description" id="description" rows="1" placeholder="Short Comment (3W)" style="flex: 1 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+            <button type="submit" style="flex: 1; padding: 10px; background-color: #1679AB; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">Add</button>
+        </form>
+
+<script>
+    function printDiv(divId) {
+        var printContents = document.getElementById(divId).innerHTML;
+        var originalContents = document.body.innerHTML;
+    
+        document.body.innerHTML = printContents;
+        window.print();
+        document.body.innerHTML = originalContents;
+    }
+    </script>
+    </body>
+</html>

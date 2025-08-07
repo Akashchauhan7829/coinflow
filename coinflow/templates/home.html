@@ -1,0 +1,230 @@
+{% load static %} 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Coin Flow">
+    <meta name="keywords" content="Coin Flow">
+    <meta name="author" content="Yankosh Badal">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Yesteryear&display=swap" rel="stylesheet">
+    <title>Coin Flow Home</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> 
+    <link rel="stylesheet" href="{% static 'css/home-css.css' %}">
+<style>
+    .grid1-r5 {
+    border: 0px #d22b2b solid;
+    border-radius: 20px 20px 20px 20px;
+}
+#expenseChart {
+    width: 50%;
+    height: 50%;
+}
+</style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="grid1-r1">
+            <div class="grid1-r1-c1">
+                <h4>Coin Flow</h4>
+            </div>
+            <div class="grid1-r1-c2">
+                <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;"> <h4>Hello {{name}}</h4></a>
+            </div>
+        </div>
+        <div class="grid1-r2">
+             <h1>₹ {{overall_bal}}</h1><p>Current Balance</p>
+        </div>
+        <div class="grid1-r3">
+            <div class="grid1-r3-c1">
+                <p>{{current_month_name }} {{current_year}}</p>
+            </div>
+            <div class="grid1-r3-c2">
+                <a href="{% url 'home_previous' %}" style="text-decoration: none; color: inherit;">
+                <p style="color: grey;">{{prev_month_name }} {{prev_year}}</p></a>
+            </div>
+            <div class="grid1-r3-c3">
+                <a href="{% url 'home_previous_previous' %}" style="text-decoration: none; color: inherit;">
+                <p style="color: grey;">{{prev_prev_month_name }} {{prev_prev_year}}</p></a>
+            </div>
+        </div>
+        <div class="grid1-r4">
+            <div class="grid1-r4-c1">
+                <div class="grid1-r4-c1-c1">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 17.3333L16 21.3333M16 21.3333L20 17.3333M16 21.3333V10.6667M28 16C28 9.37258 22.6274 4 16 4C9.37258 4 4 9.37258 4 16C4 22.6274 9.37258 28 16 28C22.6274 28 28 22.6274 28 16Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="grid1-r4-c1-c2">
+                    <p>₹ {{ this_total_expense }}</p>
+                </div>
+            </div>
+            <a href="{% url 'home_income' %}" style="text-decoration: none; color: inherit;">
+            <div class="grid1-r4-c2">
+                <div class="grid1-r4-c2-c1">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 14.6667L16 10.6667M16 10.6667L12 14.6667M16 10.6667V21.3333M28 16C28 9.37258 22.6274 4 16 4C9.37258 4 4 9.37258 4 16C4 22.6274 9.37258 28 16 28C22.6274 28 28 22.6274 28 16Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="grid1-r4-c2-c2">
+                    <p>₹ {{this_total_income}}</p>   
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="grid1-r5">
+            <br>
+            <div class="grid1-r5-container" >
+               <canvas id="areaChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="grid1-r6">
+            <div class="grid1-r6-c1"><p>Expenses Break Down</p>
+                <div class="gri1-r6-c1-r1">
+                    <div class="gri1-r6-c1-r1-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 19.5002V6.2002C5 5.08009 5 4.51962 5.21799 4.0918C5.40973 3.71547 5.71547 3.40973 6.0918 3.21799C6.51962 3 7.08009 3 8.2002 3H17.4002C17.9602 3 18.2407 3 18.4546 3.10899C18.6427 3.20487 18.7948 3.35774 18.8906 3.5459C18.9996 3.75981 19 4.04005 19 4.6001V16.4001C19 16.9601 18.9996 17.2398 18.8906 17.4537C18.7948 17.6419 18.6429 17.7952 18.4548 17.8911C18.2411 18 17.961 18 17.402 18H7.25C6.00736 18 5 19.0074 5 20.25C5 20.6642 5.33579 21 5.75 21H16.402C16.961 21 17.2411 21 17.4548 20.8911C17.6429 20.7952 17.7948 20.642 17.8906 20.4538C17.9996 20.2399 18 19.9601 18 19.4V18" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>                           
+                    </div>
+                    <div class="gri1-r6-c1-r1-c2">
+                        <p>Education: ₹{{this_month_education_ex}}</p>
+                    </div>
+                </div>
+                <div class="gri1-r6-c1-r2">
+                    <div class="gri1-r6-c1-r2-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 11H4.04548M4.04548 11H19.9545M4.04548 11C4.05661 10.9485 4.06977 10.8975 4.08496 10.8471C4.12122 10.7268 4.17242 10.6111 4.27539 10.3795L5.82165 6.90039C6.12737 6.21253 6.28048 5.8684 6.5221 5.61621C6.73568 5.39329 6.99764 5.223 7.28809 5.11837C7.61667 5 7.99336 5 8.74609 5H15.2536C16.0063 5 16.3833 5 16.7119 5.11837C17.0024 5.223 17.264 5.39329 17.4775 5.61621C17.719 5.86823 17.8718 6.21208 18.1771 6.899L19.7296 10.3921C19.8289 10.6154 19.8794 10.729 19.915 10.8471C19.9301 10.8975 19.9433 10.9485 19.9545 11M4.04548 11C4.03302 11.0576 4.0231 11.1158 4.01572 11.1743C4 11.299 4 11.4257 4 11.6792V17M19.9545 11H21M19.9545 11C19.967 11.0576 19.977 11.1158 19.9844 11.1743C20 11.2982 20 11.4242 20 11.6746V17.0001M20 17.0001L16 17.0001M20 17.0001V17.9999C20 19.1045 19.1046 20 18 20C16.8954 20 16 19.1046 16 18V17.0001M16 17.0001L8 17M8 17H4M8 17V18C8 19.1046 7.10457 20 6 20C4.89543 20 4 19.1046 4 18V17" stroke="#A2845E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>   
+                    </div>
+                    <div class="gri1-r6-c1-r2-c2">
+                        <p>Transportation: ₹{{this_month_transportation_ex}}</p>
+                    </div>
+                </div>
+                <div class="gri1-r6-c1-r3">
+                    <div class="gri1-r6-c1-r3-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 6H6C5.06812 6 4.60192 6 4.23438 6.15224C3.74432 6.35523 3.35523 6.74481 3.15224 7.23486C3 7.60241 3 8.06835 3 9.00023C4.65685 9.00023 6 10.3429 6 11.9998C6 13.6566 4.65685 15 3 15C3 15.9319 3 16.3978 3.15224 16.7654C3.35523 17.2554 3.74432 17.6447 4.23438 17.8477C4.60192 17.9999 5.06812 18 6 18H14M14 6H18C18.9319 6 19.3978 6 19.7654 6.15224C20.2554 6.35523 20.6447 6.74481 20.8477 7.23486C20.9999 7.6024 20.9999 8.06835 20.9999 9.00023C19.343 9.00023 18 10.3431 18 12C18 13.6569 19.343 15 20.9999 15C20.9999 15.9319 20.9999 16.3978 20.8477 16.7654C20.6447 17.2554 20.2554 17.6447 19.7654 17.8477C19.3978 17.9999 18.9319 18 18 18H14M14 6V18" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>                            
+                    </div>
+                    <div class="gri1-r6-c1-r3-c2">
+                        <p>Entertainment: ₹{{this_month_entertainment_ex}}</p>
+                    </div>
+                </div>
+                <div class="gri1-r6-c1-r4">
+                    <div class="gri1-r6-c1-r4-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17 17C15.8954 17 15 17.8954 15 19C15 20.1046 15.8954 21 17 21C18.1046 21 19 20.1046 19 19C19 17.8954 18.1046 17 17 17ZM17 17H9.29395C8.83288 17 8.60193 17 8.41211 16.918C8.24466 16.8456 8.09938 16.7291 7.99354 16.5805C7.8749 16.414 7.82719 16.1913 7.73274 15.7505L5.27148 4.26465C5.17484 3.81363 5.12587 3.58838 5.00586 3.41992C4.90002 3.27135 4.75477 3.15441 4.58732 3.08205C4.39746 3 4.16779 3 3.70653 3H3M6 6H18.8732C19.595 6 19.9555 6 20.1978 6.15036C20.41 6.28206 20.5653 6.48862 20.633 6.729C20.7104 7.00343 20.611 7.34996 20.411 8.04346L19.0264 12.8435C18.9068 13.2581 18.8469 13.465 18.7256 13.6189C18.6185 13.7547 18.4772 13.861 18.317 13.9263C18.1361 14 17.9211 14 17.4921 14H7.73047M8 21C6.89543 21 6 20.1046 6 19C6 17.8954 6.89543 17 8 17C9.10457 17 10 17.8954 10 19C10 20.1046 9.10457 21 8 21Z" stroke="#00C7BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>                             
+                    </div>
+                    <div class="gri1-r6-c1-r4-c2">
+                        <p>Food,Groceries: ₹{{this_month_food_ex}}</p>
+                    </div>
+                </div>
+                <div class="gri1-r6-c1-r5">
+                    <div class="gri1-r6-c1-r5-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 8C9 9.65685 10.3431 11 12 11C13.6569 11 15 9.65685 15 8M3 16.8002V7.2002C3 6.08009 3 5.51962 3.21799 5.0918C3.40973 4.71547 3.71547 4.40973 4.0918 4.21799C4.51962 4 5.08009 4 6.2002 4H17.8002C18.9203 4 19.4796 4 19.9074 4.21799C20.2837 4.40973 20.5905 4.71547 20.7822 5.0918C21 5.5192 21 6.07899 21 7.19691V16.8036C21 17.9215 21 18.4805 20.7822 18.9079C20.5905 19.2842 20.2837 19.5905 19.9074 19.7822C19.48 20 18.921 20 17.8031 20H6.19691C5.07899 20 4.5192 20 4.0918 19.7822C3.71547 19.5905 3.40973 19.2842 3.21799 18.9079C3 18.4801 3 17.9203 3 16.8002Z" stroke="#AF52DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>                                                     
+                    </div>
+                    <div class="gri1-r6-c1-r5-c2">
+                        <p>Personal: ₹{{this_month_personal_ex}}</p>
+                    </div>
+                </div>
+                <div class="gri1-r6-c1-r6">
+                    <div class="gri1-r6-c1-r6-c1">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 6L12 3M12 3L15 6M12 3V13M7.00023 10C6.06835 10 5.60241 10 5.23486 10.1522C4.74481 10.3552 4.35523 10.7448 4.15224 11.2349C4 11.6024 4 12.0681 4 13V17.8C4 18.9201 4 19.4798 4.21799 19.9076C4.40973 20.2839 4.71547 20.5905 5.0918 20.7822C5.5192 21 6.07899 21 7.19691 21H16.8036C17.9215 21 18.4805 21 18.9079 20.7822C19.2842 20.5905 19.5905 20.2839 19.7822 19.9076C20 19.4802 20 18.921 20 17.8031V13C20 12.0681 19.9999 11.6024 19.8477 11.2349C19.6447 10.7448 19.2554 10.3552 18.7654 10.1522C18.3978 10 17.9319 10 17 10" stroke="#FFCC00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>                            
+                    </div>
+                    <div class="gri1-r6-c1-r6-c2">
+                        <p>Other: ₹{{this_month_other_ex}}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid1-r6-c2">
+                <div class="gri1-r6-c2-r1"><br><canvas id="expenseChart"></canvas></div>
+                <a href="{% url 'expense_entry' %}" style="text-decoration: none; color: inherit;">
+                    <div class="gri1-r6-c2-r2"><p>Add Expenses</p></div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        // Parse Django data
+        var data = JSON.parse('{{ data|escapejs }}');  
+        var categories = data.categories;  // Labels (Categories)
+        var amounts = data.amounts;        // Data (Amounts)
+
+        console.log("Parsed Categories:", categories);
+        console.log("Parsed Amounts:", amounts);
+
+        var ctx = document.getElementById('expenseChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',  // Pie Chart Type
+            data: {
+                labels: categories,
+                datasets: [{
+                    data: amounts,
+                    backgroundColor: ['#007AFF', '#A2845E', '#FF3B30', '#00C7BE','#AF52DE','#FFCC00'],  // Colors for slices
+                }]
+            },
+            options: {
+
+                plugins: {
+                    legend: { display: false }, // 🔥 Hide legend at top
+                    datalabels: {
+                        color: 'white',           
+                        font: { size: 14, weight: 'bold' }, 
+                        formatter: (value, ctx) => {
+                            let percentage = ((value / total) * 100).toFixed(1) + '%'; // 🔥 Calculate percentage
+                            return `${ctx.chart.data.labels[ctx.dataIndex]}\n₹${value}\n(${percentage})`; // 🔥 Label + Value + Percentage
+                        }
+                    }
+                }
+            }
+        });
+
+
+
+
+
+
+        var ctxArea = document.getElementById('areaChart').getContext('2d');
+    
+    new Chart(ctxArea, {
+        type: 'line',  // Line chart with area fill
+        data: {
+            labels: categories,  // Use existing labels from Pie Chart
+            datasets: [{
+                label: 'Expense',
+                data: amounts,  // Use existing amounts from Pie Chart
+                borderColor: '#d22b2b', // Line color (Blue)
+                backgroundColor: 'rgba(210, 43, 43, 0.2)', // Light red fill
+                fill: true, // Enable shaded area
+                tension: 0.4 // Smooth curves
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }, // Hide legend
+            },
+            scales: {
+                x: { title: { display: false, text: 'Expense Categories' } },
+                y: { title: { display: false, text: 'Amount (₹)' }, beginAtZero: true }
+            }
+        }
+    });
+    </script>
+
+    
+</body>
+</html>
